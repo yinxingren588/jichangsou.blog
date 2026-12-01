@@ -1,0 +1,104 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const posts = (await getCollection('posts')).sort(
+  (a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime()
+);
+const categories = ['全部', '新手指南', '横评选型', '客户端教程', '网络百科', '防坑避雷'];
+---
+
+<BaseLayout
+  title="指南教程与测评专栏｜搜机场 jichangsou.blog"
+  description="科学上网入门教程、客户端配置指南、机场横评选型与防坑避雷文章。"
+>
+  <section class="page-hero">
+    <div class="container">
+      <div class="breadcrumb"><a href="/">首页</a> / 指南教程</div>
+      <h1>指南教程与测评专栏（共 {posts.length} 篇）</h1>
+      <p>从客户端安装、订阅导入到 IEPL 专线横评、协议原理与防坑避雷，按分类或关键词快速查找。</p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:12px;">
+    <div class="container">
+      <div class="filter-bar" style="justify-content:space-between;">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;" id="post-filters">
+          {
+            categories.map((cat, idx) => (
+              <button
+                type="button"
+                class={`filter-pill ${idx === 0 ? 'active' : ''}`}
+                data-cat={cat}
+              >
+                {cat}
+              </button>
+            ))
+          }
+        </div>
+        <input
+          id="post-search"
+          type="search"
+          placeholder="筛选文章关键词..."
+          class="filter-pill"
+          style="min-width:220px;outline:none;"
+          aria-label="筛选文章"
+        />
+      </div>
+
+      <div class="grid-3" id="post-grid">
+        {
+          posts.map((post) => (
+            <a
+              href={`/blog/${post.id}/`}
+              class="card card-hover post-item"
+              data-cat={post.data.category}
+              data-text={`${post.data.title} ${post.data.description} ${post.data.tags.join(' ')}`.toLowerCase()}
+              style="display:flex;flex-direction:column;gap:10px;"
+            >
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);">
+                <span class="rank-pill" style="margin:0;">{post.data.category}</span>
+                <time datetime={post.data.publishedAt.toISOString()}>
+                  {post.data.publishedAt.toLocaleDateString('zh-CN')}
+                </time>
+              </div>
+              <h2 style="margin:0;font-size:18px;line-height:1.4;">{post.data.title}</h2>
+              <p style="margin:0;font-size:13.5px;color:var(--muted);">{post.data.description}</p>
+              <div class="tag-row" style="margin-top:auto;">
+                {post.data.tags.map((t) => <span class="tag">{t}</span>)}
+              </div>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      const btns = document.querySelectorAll('#post-filters .filter-pill');
+      const search = document.getElementById('post-search');
+      const items = document.querySelectorAll('.post-item');
+      let activeCat = '全部';
+
+      function filterPosts() {
+        const q = (search.value || '').trim().toLowerCase();
+        items.forEach((el) => {
+          const catMatch = activeCat === '全部' || el.dataset.cat === activeCat;
+          const textMatch = !q || (el.dataset.text || '').includes(q);
+          el.style.display = catMatch && textMatch ? '' : 'none';
+        });
+      }
+
+      btns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeCat = btn.dataset.cat || '全部';
+          btns.forEach((b) => b.classList.toggle('active', b === btn));
+          filterPosts();
+        });
+      });
+
+      search.addEventListener('input', filterPosts);
+    })();
+  </script>
+</BaseLayout>

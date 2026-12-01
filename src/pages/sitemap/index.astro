@@ -1,0 +1,80 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+
+const airports = (await getCollection('airports')).sort((a, b) => a.data.rank - b.data.rank);
+const posts = (await getCollection('posts')).sort(
+  (a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime()
+);
+
+const coreLinks = [
+  { label: '首页', href: '/' },
+  { label: '机场综合榜单', href: '/rankings/' },
+  { label: '一表横向对比', href: '/compare/' },
+  { label: '深度测评中心', href: '/reviews/' },
+  { label: '优惠码汇总', href: '/coupons/' },
+  { label: '指南与专栏文章', href: '/blog/' },
+  { label: '标签专题导航', href: '/tags/' },
+  { label: '站内搜索', href: '/search/' },
+  { label: '评分标准与方法', href: '/methodology/' },
+  { label: '常见问题 FAQ', href: '/faq/' },
+  { label: '关于本站', href: '/about/' },
+  { label: '联系我们', href: '/contact/' },
+];
+---
+
+<BaseLayout
+  title={`网站地图 (Sitemap)｜${SITE.name}`}
+  description="搜机场 (jichangsou.blog) 全站页面索引，快速访问核心栏目、34 家机场测评与全部指南教程。"
+>
+  <section class="page-hero">
+    <div class="container">
+      <div class="breadcrumb"><a href="/">首页</a> / 网站地图</div>
+      <h1>网站地图 (Sitemap)</h1>
+      <p>
+        汇总全站核心栏目、{airports.length} 家机场测评与 {posts.length} 篇专栏文章。
+        XML 地图：<a href="/sitemap.xml" class="more-link">sitemap.xml</a> ·
+        <a href="/sitemap-index.xml" class="more-link">sitemap-index.xml</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:12px;">
+    <div class="container" style="display:grid;gap:24px;">
+      <div class="card">
+        <h2 style="margin:0 0 14px;font-size:20px;">核心栏目</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+          {coreLinks.map((l) => <a href={l.href} class="filter-pill">{l.label}</a>)}
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin:0 0 14px;font-size:20px;">机场深度测评（{airports.length} 家）</h2>
+        <div class="grid-3" style="gap:10px;">
+          {
+            airports.map((a) => (
+              <a href={`/reviews/${a.id}/`} style="font-size:14px;padding:6px 0;color:var(--ink);">
+                #{a.data.rank} {a.data.name} <span style="color:var(--muted);font-size:12px;">({a.data.lineType})</span>
+              </a>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin:0 0 14px;font-size:20px;">指南与测评专栏（{posts.length} 篇）</h2>
+        <div class="grid-2" style="gap:10px;">
+          {
+            posts.map((p) => (
+              <a href={`/blog/${p.id}/`} style="font-size:14px;padding:6px 0;">
+                <span class="tag" style="margin-right:6px;">{p.data.category}</span>
+                {p.data.title}
+              </a>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

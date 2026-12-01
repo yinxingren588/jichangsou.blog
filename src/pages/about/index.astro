@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+---
+
+<BaseLayout
+  title="关于搜机场｜jichangsou.blog"
+  description="了解搜机场 (jichangsou.blog) 的建站初衷、测评原则与内容更新机制。"
+>
+  <section class="page-hero">
+    <div class="container">
+      <div class="breadcrumb"><a href="/">首页</a> / 关于本站</div>
+      <h1>关于 {SITE.name}</h1>
+      <p>{SITE.domain} 致力于成为清晰、可搜索、可对比的机场测评与网络工具指南站。</p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:12px;">
+    <div class="container" style="max-width:860px;">
+      <article class="card prose">
+        <h2>我们的定位</h2>
+        <p>
+          市面上的代理机场数量繁多，价格、线路、流量倍率与售后水平参差不齐。<strong>{SITE.name} ({SITE.domain})</strong>
+          希望通过标准化的参数表、实测评分与场景化筛选，帮助用户节省试错时间。
+        </p>
+        <h2>透明声明</h2>
+        <p>
+          本站部分直达链接可能包含推广返佣（Affiliate），这不会增加你的购买成本，但能支持本站持续购买测试账号与维护服务器。所有评分均以实际可用率、速度与性价比为准。
+        </p>
+        <h2>内容反馈与纠错</h2>
+        <p>
+          如果你发现某家机场价格调整、优惠码失效或线路质量明显下滑，欢迎通过 <a href="/contact/">联系我们</a> 页面反馈，我们会在核实后及时更新。
+        </p>
+      </article>
+    </div>
+  </section>
+</BaseLayout>

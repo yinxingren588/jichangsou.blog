@@ -1,0 +1,68 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const airports = await getCollection('airports');
+const posts = await getCollection('posts');
+
+const tagMap = new Map<string, { airports: typeof airports; posts: typeof posts }>();
+
+function ensureTag(tag: string) {
+  if (!tagMap.has(tag)) {
+    tagMap.set(tag, { airports: [], posts: [] });
+  }
+  return tagMap.get(tag)!;
+}
+
+for (const a of airports) {
+  for (const t of [...a.data.tags, ...a.data.categories, ...a.data.unlocks]) {
+    ensureTag(t).airports.push(a);
+  }
+}
+
+for (const p of posts) {
+  for (const t of [...p.data.tags, p.data.category]) {
+    ensureTag(t).posts.push(p);
+  }
+}
+
+const sortedTags = Array.from(tagMap.entries()).sort(
+  (a, b) =>
+    b[1].airports.length + b[1].posts.length - (a[1].airports.length + a[1].posts.length)
+);
+---
+
+<BaseLayout
+  title="标签导航与专题索引｜搜机场 jichangsou.blog"
+  description="按线路类型、解锁需求、协议与教程分类聚合浏览搜机场全站内容。"
+>
+  <section class="page-hero">
+    <div class="container">
+      <div class="breadcrumb"><a href="/">首页</a> / 标签导航</div>
+      <h1>标签导航与专题索引（共 {sortedTags.length} 个标签）</h1>
+      <p>点击任意标签，即可在站内搜索中一键聚合查看对应的机场测评与教程文章。</p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:12px;">
+    <div class="container">
+      <div class="grid-3">
+        {
+          sortedTags.map(([tag, group]) => (
+            <a href={`/search/?q=${encodeURIComponent(tag)}`} class="card card-hover" style="display:flex;flex-direction:column;gap:8px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-size:17px;"># {tag}</strong>
+                <span class="rank-pill" style="margin:0;">
+                  {group.airports.length + group.posts.length} 项
+                </span>
+              </div>
+              <div style="font-size:13px;color:var(--muted);">
+                包含 {group.airports.length} 家机场 · {group.posts.length} 篇指南
+              </div>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>

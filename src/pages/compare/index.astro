@@ -1,0 +1,71 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const airports = (await getCollection('airports')).sort((a, b) => a.data.rank - b.data.rank);
+---
+
+<BaseLayout
+  title="机场横向对比表｜价格、流量、每G成本与线路一览｜搜机场"
+  description="一表横向对比各家机场的综合评分、线路类型、月付起步价、基础流量、每G单价、协议与流媒体解锁情况。"
+>
+  <section class="page-hero">
+    <div class="container">
+      <div class="breadcrumb"><a href="/">首页</a> / 横向对比</div>
+      <h1>机场横向对比表</h1>
+      <p>把价格、流量、折合每 G 成本、协议与流媒体/AI 解锁放在同一张表里对比，选型更直观。</p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:12px;">
+    <div class="container">
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>排名 / 品牌</th>
+              <th>综合评分</th>
+              <th>线路类型</th>
+              <th>月付起步</th>
+              <th>基础流量</th>
+              <th>每 G 成本</th>
+              <th>支持协议</th>
+              <th>流媒体 / AI 解锁</th>
+              <th>优惠码</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              airports.map((item) => {
+                const d = item.data;
+                return (
+                  <tr>
+                    <td>
+                      <strong>#{d.rank} {d.name}</strong>
+                      <div style="font-size:12px;color:var(--muted);">{d.tagline}</div>
+                    </td>
+                    <td><strong style="color:var(--brand);">{d.score.toFixed(1)}</strong> / 10</td>
+                    <td>{d.lineType}</td>
+                    <td>¥{d.minPrice}/月</td>
+                    <td>{d.minTraffic} GB</td>
+                    <td>¥{d.pricePerGb.toFixed(2)}</td>
+                    <td>{d.protocols.join(' / ')}</td>
+                    <td>{d.unlocks.join(', ')}</td>
+                    <td>{d.couponCode ? <span class="tag tag-coupon">{d.couponCode}</span> : '—'}</td>
+                    <td>
+                      <div style="display:flex;gap:8px;white-space:nowrap;">
+                        <a href={`/reviews/${item.id}/`} class="btn" style="padding:5px 10px;font-size:12.5px;">测评</a>
+                        <a href={d.affiliateUrl} target="_blank" rel="nofollow sponsored noopener" class="btn btn-primary" style="padding:5px 10px;font-size:12.5px;">官网</a>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

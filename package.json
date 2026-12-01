@@ -1,0 +1,18 @@
+{
+  "name": "jichangsou.blog",
+  "version": "1.0.0",
+  "description": "搜机场 (jichangsou.blog) - 优质机场推荐、测速对比、性价比排行与科学上网指南",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.19",
+    "@astrojs/sitemap": "^3.7.6",
+    "astro": "^7.4.13"
+  }
+}

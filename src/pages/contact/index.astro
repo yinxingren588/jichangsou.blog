@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+---
+
+<BaseLayout
+  title="联系我们与投稿纠错｜搜机场 jichangsou.blog"
+  description="联系搜机场编辑部，提交测速反馈、优惠码更新或商务合作咨询。"
+>
+  <section class="page-hero">
+    <div class="container">
+      <div class="breadcrumb"><a href="/">首页</a> / 联系我们</div>
+      <h1>联系我们</h1>
+      <p>欢迎提交机场实测反馈、失效链接提醒或合作咨询。</p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:12px;">
+    <div class="container" style="max-width:860px;">
+      <div class="grid-2">
+        <div class="card">
+          <h2 style="margin:0 0 8px;font-size:18px;">邮箱联系</h2>
+          <p style="margin:0 0 10px;color:var(--muted);font-size:14px;">
+            日常纠错、内容建议与合作沟通请发送邮件至：
+          </p>
+          <code>{SITE.email}</code>
+        </div>
+        <div class="card">
+          <h2 style="margin:0 0 8px;font-size:18px;">Telegram 频道 / 联系</h2>
+          <p style="margin:0 0 10px;color:var(--muted);font-size:14px;">
+            可在配置中替换为你的真实 Telegram 账号或发布频道：
+          </p>
+          <a href={SITE.telegram} target="_blank" rel="noopener" class="more-link">
+            前往 Telegram ↗
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

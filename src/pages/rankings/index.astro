@@ -1,0 +1,110 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AirportCard from '../../components/AirportCard.astro';
+
+const airports = (await getCollection('airports')).sort((a, b) => a.data.rank - b.data.rank);
+const categories = ['全部', '稳定专线', '高性价比', '按量计费', '新手推荐'];
+---
+
+<BaseLayout
+  title="机场推荐综合榜单｜搜机场 jichangsou.blog"
+  description="搜机场完整机场推荐榜单，支持按稳定专线、高性价比、按量计费、新手推荐筛选及按评分、价格排序。"
+>
+  <section class="page-hero">
+    <div class="container">
+      <div class="breadcrumb"><a href="/">首页</a> / 机场榜单</div>
+      <h1>机场推荐综合榜单</h1>
+      <p>按场景筛选与排序，快速对比各家线路类型、起步价、每 G 成本与解锁能力。</p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:12px;">
+    <div class="container">
+      <div class="filter-bar" style="justify-content:space-between;">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;" id="cat-filters">
+          {
+            categories.map((cat, idx) => (
+              <button
+                type="button"
+                class={`filter-pill ${idx === 0 ? 'active' : ''}`}
+                data-cat={cat}
+              >
+                {cat}
+              </button>
+            ))
+          }
+        </div>
+
+        <label style="font-size:13.5px;color:var(--muted);display:flex;align-items:center;gap:8px;">
+          排序方式：
+          <select id="sort-select" class="filter-pill" style="cursor:pointer;">
+            <option value="rank">综合排名</option>
+            <option value="score">评分从高到低</option>
+            <option value="price">月付价格从低到高</option>
+            <option value="ppg">每 G 成本从低到高</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="grid-3" id="airport-grid">
+        {
+          airports.map((airport) => (
+            <div
+              class="airport-item"
+              data-cats={airport.data.categories.join(',')}
+              data-rank={airport.data.rank}
+              data-score={airport.data.score}
+              data-price={airport.data.minPrice}
+              data-ppg={airport.data.pricePerGb}
+            >
+              <AirportCard airport={airport} />
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      const buttons = document.querySelectorAll('#cat-filters .filter-pill');
+      const select = document.getElementById('sort-select');
+      const grid = document.getElementById('airport-grid');
+      const items = Array.from(document.querySelectorAll('.airport-item'));
+
+      let activeCat = new URLSearchParams(window.location.search).get('cat') || '全部';
+
+      function render() {
+        const sortBy = select.value;
+        const sorted = [...items].sort((a, b) => {
+          if (sortBy === 'score') return Number(b.dataset.score) - Number(a.dataset.score);
+          if (sortBy === 'price') return Number(a.dataset.price) - Number(b.dataset.price);
+          if (sortBy === 'ppg') return Number(a.dataset.ppg) - Number(b.dataset.ppg);
+          return Number(a.dataset.rank) - Number(b.dataset.rank);
+        });
+
+        sorted.forEach((el) => {
+          const cats = (el.dataset.cats || '').split(',');
+          const match = activeCat === '全部' || cats.includes(activeCat);
+          el.style.display = match ? '' : 'none';
+          grid.appendChild(el);
+        });
+
+        buttons.forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.cat === activeCat);
+        });
+      }
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeCat = btn.dataset.cat || '全部';
+          render();
+        });
+      });
+
+      select.addEventListener('change', render);
+      render();
+    })();
+  </script>
+</BaseLayout>

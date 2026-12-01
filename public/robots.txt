@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://jichangsou.blog/sitemap.xml
+Sitemap: https://jichangsou.blog/sitemap-index.xml

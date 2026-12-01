@@ -1,0 +1,56 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="测评方法与四维评分标准｜搜机场 jichangsou.blog"
+  description="了解搜机场如何从稳定性、速度性能、性价比与风控安全四个维度对机场服务进行客观评分。"
+>
+  <section class="page-hero">
+    <div class="container">
+      <div class="breadcrumb"><a href="/">首页</a> / 评分标准</div>
+      <h1>测评方法与四维评分标准</h1>
+      <p>拒绝主观吹捧，所有上榜机场均按统一指标进行多时段实测与成本核算。</p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:12px;">
+    <div class="container" style="display:grid;gap:20px;max-width:920px;">
+      <div class="grid-2">
+        <div class="card">
+          <h2 style="margin:0 0 8px;font-size:19px;">1. 稳定性与可用率（35%）</h2>
+          <p style="margin:0;color:var(--muted);font-size:14.5px;">
+            重点考察晚高峰（20:00–23:30）丢包率、跨省/跨运营商表现、节点掉线恢复速度以及工单售后响应。
+          </p>
+        </div>
+        <div class="card">
+          <h2 style="margin:0 0 8px;font-size:19px;">2. 速度与解锁性能（30%）</h2>
+          <p style="margin:0;color:var(--muted);font-size:14.5px;">
+            在百兆/千兆家宽环境下测试下载峰值、YouTube 4K/8K 缓冲表现，以及 Netflix、Disney+、ChatGPT、Claude 等服务解锁情况。
+          </p>
+        </div>
+        <div class="card">
+          <h2 style="margin:0 0 8px;font-size:19px;">3. 性价比与套餐灵活度（20%）</h2>
+          <p style="margin:0;color:var(--muted);font-size:14.5px;">
+            核算每 GB 折合单价、月付门槛、是否提供按量不限时流量包，以及设备数/倍率规则是否合理。
+          </p>
+        </div>
+        <div class="card">
+          <h2 style="margin:0 0 8px;font-size:19px;">4. 风控与安全合规（15%）</h2>
+          <p style="margin:0;color:var(--muted);font-size:14.5px;">
+            评估传输协议安全性、审计规则透明度、是否存在过度日志记录以及团队历史运营口碑。
+          </p>
+        </div>
+      </div>
+
+      <div class="card prose">
+        <h2>测速与核验说明</h2>
+        <ul>
+          <li><strong>测试时段：</strong>工作日白天 + 晚高峰双时段对比，避免单次跑分失真。</li>
+          <li><strong>节点覆盖：</strong>优先核验香港、台湾、日本、新加坡、美国等高频地区。</li>
+          <li><strong>更新频率：</strong>套餐价格、优惠码与可用率按月复核，发现跑路或长期降质立即下架。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

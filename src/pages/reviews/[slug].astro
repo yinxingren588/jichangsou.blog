@@ -1,0 +1,226 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AirportCard from '../../components/AirportCard.astro';
+import { SITE } from '../../config/site';
+
+export async function getStaticPaths() {
+  const airports = await getCollection('airports');
+  return airports.map((airport) => ({
+    params: { slug: airport.id },
+    props: { airport },
+  }));
+}
+
+const { airport } = Astro.props;
+const d = airport.data;
+const { Content } = await render(airport);
+
+const allAirports = (await getCollection('airports')).sort((a, b) => a.data.rank - b.data.rank);
+const related = allAirports
+  .filter((a) => a.id !== airport.id && a.data.categories.some((c) => d.categories.includes(c)))
+  .slice(0, 3);
+
+const scoreRows = [
+  { label: '稳定性 (35%)', value: d.scores.stability },
+  { label: '速度性能 (30%)', value: d.scores.speed },
+  { label: '性价比 (20%)', value: d.scores.value },
+  { label: '风控安全 (15%)', value: d.scores.security },
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Review',
+  itemReviewed: {
+    '@type': 'Service',
+    name: d.name,
+  },
+  reviewRating: {
+    '@type': 'Rating',
+    ratingValue: d.score,
+    bestRating: 10,
+    worstRating: 0,
+  },
+  author: {
+    '@type': 'Organization',
+    name: SITE.name,
+  },
+  datePublished: d.updatedAt.toISOString(),
+};
+---
+
+<BaseLayout
+  title={`${d.name} 深度测评与套餐价格分析｜搜机场`}
+  description={d.summary}
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <section class="page-hero">
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="/">首页</a> / <a href="/reviews/">深度测评</a> / {d.name}
+      </div>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;">
+        <div>
+          <span class="rank-pill">榜单 #{d.rank} · {d.lineType}</span>
+          <h1>{d.name} 测评</h1>
+          <p>{d.tagline}</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div class="score-box">
+            <span class="score-num">{d.score.toFixed(1)}</span>
+            <span class="score-label">综合评分</span>
+          </div>
+          <a
+            href={d.affiliateUrl}
+            target="_blank"
+            rel="nofollow sponsored noopener"
+            class="btn btn-primary"
+            style="padding:12px 20px;"
+          >
+            前往 {d.name} 官网 ↗
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:12px;">
+    <div class="container" style="display:grid;gap:24px;">
+      <div class="grid-4">
+        {
+          scoreRows.map((row) => (
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;">
+                <span style="font-size:12.5px;color:var(--muted);">{row.label}</span>
+                <strong style="font-size:22px;color:var(--brand);">{row.value.toFixed(1)}</strong>
+              </div>
+              <div class="score-bar-track">
+                <div class="score-bar-fill" style={`width:${Math.min(100, row.value * 10)}%`} />
+              </div>
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="card" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;">
+        <div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">常用节点地区</div>
+          <div class="tag-row">
+            {d.regions.map((r) => <span class="tag">{r}</span>)}
+          </div>
+        </div>
+        <div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">支持传输协议</div>
+          <div class="tag-row">
+            {d.protocols.map((p) => <span class="tag">{p}</span>)}
+          </div>
+        </div>
+        <div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">流媒体与 AI 解锁</div>
+          <div class="tag-row">
+            {d.unlocks.map((u) => <span class="tag">{u}</span>)}
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2 style="margin:0 0 12px;font-size:18px;">核心优势</h2>
+          <ul style="margin:0;padding-left:20px;">
+            {d.pros.map((p) => <li style="margin-bottom:6px;">{p}</li>)}
+          </ul>
+        </div>
+        <div class="card">
+          <h2 style="margin:0 0 12px;font-size:18px;">需要注意</h2>
+          <ul style="margin:0;padding-left:20px;color:var(--muted);">
+            {d.cons.map((c) => <li style="margin-bottom:6px;">{c}</li>)}
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <h2 style="margin:0;font-size:20px;">套餐与价格参考（共 {d.plans.length} 档）</h2>
+          {
+            d.couponCode && (
+              <button
+                type="button"
+                class="tag tag-coupon"
+                id="review-copy-coupon"
+                data-code={d.couponCode}
+                style="border:none;cursor:pointer;"
+                title="点击复制优惠码"
+              >
+                优惠码: {d.couponCode} {d.couponDesc ? `· ${d.couponDesc}` : ''}（点击复制）
+              </button>
+            )
+          }
+        </div>
+        <div class="table-wrap" style="box-shadow:none;">
+          <table class="data-table" style="min-width:520px;">
+            <thead>
+              <tr>
+                <th>套餐名称</th>
+                <th>参考价格</th>
+                <th>每月流量</th>
+                <th>备注说明</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                d.plans.map((plan) => (
+                  <tr>
+                    <td><strong>{plan.name}</strong></td>
+                    <td>{plan.price}</td>
+                    <td>{plan.traffic}</td>
+                    <td style="color:var(--muted);">{plan.note || '—'}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <article class="card prose">
+        <Content />
+      </article>
+
+      {
+        related.length > 0 && (
+          <div>
+            <div class="section-head" style="margin-bottom:16px;">
+              <div>
+                <h2 style="font-size:21px;">同类型机场推荐</h2>
+                <p class="section-desc">按相似线路或适用场景为你匹配备选方案</p>
+              </div>
+              <a href="/compare/" class="more-link">一表横向对比 →</a>
+            </div>
+            <div class="grid-3">
+              {related.map((item) => <AirportCard airport={item} />)}
+            </div>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      const btn = document.getElementById('review-copy-coupon');
+      btn?.addEventListener('click', async () => {
+        const code = btn.getAttribute('data-code');
+        if (!code) return;
+        try {
+          await navigator.clipboard.writeText(code);
+          const old = btn.textContent;
+          btn.textContent = `已复制优惠码: ${code} ✓`;
+          setTimeout(() => {
+            btn.textContent = old;
+          }, 1600);
+        } catch {}
+      });
+    })();
+  </script>
+</BaseLayout>

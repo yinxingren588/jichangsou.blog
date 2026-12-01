@@ -1,0 +1,108 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts');
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+
+const wordCount = (post.body || '').replace(/\s+/g, '').length;
+const readMinutes = Math.max(1, Math.ceil(wordCount / 380));
+
+const allPosts = (await getCollection('posts')).sort(
+  (a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime()
+);
+const relatedPosts = allPosts
+  .filter((p) => p.id !== post.id && p.data.category === post.data.category)
+  .concat(allPosts.filter((p) => p.id !== post.id && p.data.category !== post.data.category))
+  .slice(0, 3);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: post.data.title,
+  description: post.data.description,
+  datePublished: post.data.publishedAt.toISOString(),
+  author: {
+    '@type': 'Organization',
+    name: SITE.name,
+  },
+};
+---
+
+<BaseLayout
+  title={`${post.data.title}｜搜机场`}
+  description={post.data.description}
+  keywords={post.data.tags}
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <div id="read-progress" style="position:fixed;top:0;left:0;height:3px;width:0;background:var(--brand);z-index:100;transition:width 0.08s linear;"></div>
+  <section class="page-hero">
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="/">首页</a> / <a href="/blog/">指南教程</a> / {post.data.category}
+      </div>
+      <h1>{post.data.title}</h1>
+      <p>
+        发布于 {post.data.publishedAt.toLocaleDateString('zh-CN')} · 分类：{post.data.category} · 约 {readMinutes} 分钟阅读
+      </p>
+      <div class="tag-row" style="margin-top:12px;">
+        {post.data.tags.map((t) => <span class="tag">{t}</span>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:12px;">
+    <div class="container" style="max-width:900px;display:grid;gap:24px;">
+      <article class="card prose">
+        <Content />
+      </article>
+
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+        <a href="/blog/" class="btn">← 返回教程列表</a>
+        <a href="/rankings/" class="btn btn-primary">查看机场推荐榜单 →</a>
+      </div>
+
+      {
+        relatedPosts.length > 0 && (
+          <div>
+            <h2 style="font-size:20px;margin:0 0 14px;">延伸阅读</h2>
+            <div class="grid-3">
+              {
+                relatedPosts.map((rp) => (
+                  <a href={`/blog/${rp.id}/`} class="card card-hover" style="display:flex;flex-direction:column;gap:8px;">
+                    <span class="rank-pill" style="margin:0;align-self:flex-start;">{rp.data.category}</span>
+                    <strong style="font-size:15.5px;line-height:1.4;">{rp.data.title}</strong>
+                    <span style="font-size:13px;color:var(--muted);">{rp.data.description}</span>
+                  </a>
+                ))
+              }
+            </div>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      const bar = document.getElementById('read-progress');
+      window.addEventListener('scroll', () => {
+        const h = document.documentElement;
+        const max = h.scrollHeight - h.clientHeight;
+        if (max > 0 && bar) {
+          bar.style.width = Math.min(100, (h.scrollTop / max) * 100) + '%';
+        }
+      }, { passive: true });
+    })();
+  </script>
+</BaseLayout>

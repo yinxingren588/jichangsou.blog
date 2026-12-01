@@ -1,0 +1,53 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  airport: CollectionEntry<'airports'>;
+}
+
+const { airport } = Astro.props;
+const d = airport.data;
+---
+
+<article class="card card-hover airport-card" data-categories={d.categories.join(',')} data-name={d.name}>
+  <div class="airport-top">
+    <div>
+      <span class="rank-pill">TOP {d.rank} · {d.lineType}</span>
+      <h3 class="airport-name">{d.name}</h3>
+      <p class="airport-tagline">{d.tagline}</p>
+    </div>
+    <div class="score-box" title="综合评分">
+      <span class="score-num">{d.score.toFixed(1)}</span>
+      <span class="score-label">综合评分</span>
+    </div>
+  </div>
+
+  <div class="airport-meta">
+    <div class="meta-item">
+      <span>月付起步</span>
+      <strong>¥{d.minPrice}/月</strong>
+    </div>
+    <div class="meta-item">
+      <span>基础流量</span>
+      <strong>{d.minTraffic} GB</strong>
+    </div>
+    <div class="meta-item">
+      <span>折合单价</span>
+      <strong>¥{d.pricePerGb.toFixed(2)}/G</strong>
+    </div>
+  </div>
+
+  <p class="airport-summary">{d.summary}</p>
+
+  <div class="tag-row">
+    {d.couponCode && <span class="tag tag-coupon">优惠码: {d.couponCode}</span>}
+    {d.unlocks.slice(0, 3).map((u) => <span class="tag">{u}</span>)}
+  </div>
+
+  <div class="airport-actions">
+    <a href={`/reviews/${airport.id}/`} class="btn">查看测评</a>
+    <a href={d.affiliateUrl} target="_blank" rel="nofollow sponsored noopener" class="btn btn-primary">
+      前往官网 ↗
+    </a>
+  </div>
+</article>

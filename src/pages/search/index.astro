@@ -1,0 +1,126 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const airports = await getCollection('airports');
+const posts = await getCollection('posts');
+
+const searchData = [
+  ...airports.map((a) => ({
+    type: '机场测评',
+    title: a.data.name,
+    subtitle: a.data.tagline,
+    desc: a.data.summary,
+    url: `/reviews/${a.id}/`,
+    keywords: [
+      a.data.name,
+      a.data.tagline,
+      a.data.lineType,
+      ...a.data.protocols,
+      ...a.data.unlocks,
+      ...a.data.categories,
+      ...a.data.tags,
+    ].join(' '),
+  })),
+  ...posts.map((p) => ({
+    type: p.data.category,
+    title: p.data.title,
+    subtitle: p.data.publishedAt.toLocaleDateString('zh-CN'),
+    desc: p.data.description,
+    url: `/blog/${p.id}/`,
+    keywords: [p.data.title, p.data.description, p.data.category, ...p.data.tags].join(' '),
+  })),
+];
+---
+
+<BaseLayout
+  title="站内搜索｜搜机场 jichangsou.blog"
+  description="搜索搜机场全站的机场测评、专线类型、解锁能力与客户端配置教程。"
+>
+  <section class="page-hero">
+    <div class="container">
+      <div class="breadcrumb"><a href="/">首页</a> / 站内搜索</div>
+      <h1>站内搜索</h1>
+      <p>输入机场名称、线路（如 IEPL / BGP）、解锁需求（如 Netflix / Claude）或教程关键词。</p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:12px;">
+    <div class="container" style="max-width:900px;">
+      <div class="card" style="margin-bottom:20px;">
+        <form id="search-form" style="display:flex;gap:10px;">
+          <input
+            id="search-input"
+            type="search"
+            placeholder="输入关键词，例如：IEPL、按量、Claude、Clash..."
+            style="flex:1;padding:11px 14px;border-radius:10px;border:1px solid var(--border);background:var(--bg);outline:none;"
+          />
+          <button type="submit" class="btn btn-primary">搜索</button>
+        </form>
+      </div>
+
+      <div id="search-count" style="font-size:14px;color:var(--muted);margin-bottom:14px;"></div>
+      <div id="search-results" style="display:grid;gap:14px;"></div>
+    </div>
+  </section>
+
+  <script is:inline define:vars={{ searchData }}>
+    (function () {
+      const form = document.getElementById('search-form');
+      const input = document.getElementById('search-input');
+      const countEl = document.getElementById('search-count');
+      const resultsEl = document.getElementById('search-results');
+
+      function runSearch(query) {
+        const q = (query || '').trim().toLowerCase();
+        const matches = q
+          ? searchData.filter(
+              (item) =>
+                item.title.toLowerCase().includes(q) ||
+                item.desc.toLowerCase().includes(q) ||
+                item.keywords.toLowerCase().includes(q)
+            )
+          : searchData;
+
+        countEl.textContent = q
+          ? `关键词 “${query}” 共找到 ${matches.length} 条结果`
+          : `全部收录内容（共 ${matches.length} 条）`;
+
+        if (matches.length === 0) {
+          resultsEl.innerHTML =
+            '<div class="card"><p style="margin:0;color:var(--muted);">暂无匹配结果，请尝试更换关键词（如 IEPL、按量、Clash）。</p></div>';
+          return;
+        }
+
+        resultsEl.innerHTML = matches
+          .map(
+            (m) => `
+          <a href="${m.url}" class="card card-hover" style="display:block;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px;">
+              <span class="rank-pill" style="margin:0;">${m.type}</span>
+              <span style="font-size:12.5px;color:var(--muted);">${m.subtitle}</span>
+            </div>
+            <h2 style="margin:0 0 6px;font-size:18px;">${m.title}</h2>
+            <p style="margin:0;font-size:14px;color:var(--muted);">${m.desc}</p>
+          </a>
+        `
+          )
+          .join('');
+      }
+
+      const initialQ = new URLSearchParams(window.location.search).get('q') || '';
+      input.value = initialQ;
+      runSearch(initialQ);
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const q = input.value;
+        const url = new URL(window.location.href);
+        if (q.trim()) url.searchParams.set('q', q.trim());
+        else url.searchParams.delete('q');
+        window.history.replaceState({}, '', url);
+        runSearch(q);
+      });
+    })();
+  </script>
+</BaseLayout>

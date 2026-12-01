@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="页面未找到 (404)｜搜机场 jichangsou.blog"
+  description="抱歉，你访问的页面不存在或已移动，请使用站内搜索或返回首页浏览。"
+>
+  <section class="section" style="padding:72px 0;">
+    <div class="container" style="max-width:660px;text-align:center;">
+      <div class="card" style="padding:42px 28px;">
+        <span class="rank-pill">404 NOT FOUND</span>
+        <h1 style="margin:12px 0 10px;font-size:32px;">页面未找到</h1>
+        <p style="margin:0 0 24px;color:var(--muted);">
+          你访问的链接可能已调整或不存在，可以通过下方搜索框直接查找机场测评或教程。
+        </p>
+
+        <form action="/search/" method="get" style="display:flex;gap:10px;margin-bottom:20px;">
+          <input
+            type="search"
+            name="q"
+            placeholder="输入关键词：IEPL、隐形人、Clash..."
+            style="flex:1;padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:var(--bg);outline:none;"
+          />
+          <button type="submit" class="btn btn-primary">搜一下</button>
+        </form>
+
+        <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+          <a href="/" class="btn">返回首页</a>
+          <a href="/rankings/" class="btn">机场榜单</a>
+          <a href="/blog/" class="btn">指南教程</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

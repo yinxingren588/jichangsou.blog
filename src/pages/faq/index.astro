@@ -1,0 +1,75 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+
+const faqs = [
+  {
+    q: '什么是“机场”，和传统 VPN 有什么区别？',
+    a: '“机场”通常指基于 Shadowsocks、Trojan、V2Ray/VLESS、Hysteria2 等代理协议提供节点订阅的服务商；相比传统商业 VPN，机场通常具备更高的带宽上限、国内中转/IEPL专线优化以及更灵活的流量套餐。',
+  },
+  {
+    q: '新手第一次购买机场建议怎么选？',
+    a: '建议优先选择支持月付、起步价格在 15–30 元左右、提供一键客户端或清晰订阅教程的老牌机场。先月付体验晚高峰速度与解锁情况，稳定后再考虑季付或年付。',
+  },
+  {
+    q: 'IEPL / IPLC 专线和普通直连、BGP 中转有什么区别？',
+    a: '普通直连易受国际出口拥堵影响；BGP 中转通过国内多线机房转发，性价比高；IEPL / IPLC 走内网专线跨境传输，延迟更低、晚高峰抗干扰和抗丢包能力更强，但成本也更高。',
+  },
+  {
+    q: '买完套餐后如何使用？需要下载什么软件？',
+    a: '购买后在机场后台复制“订阅链接”，导入到对应平台的客户端即可。常见客户端包括：Windows/macOS 可用 Clash Verge Rev、Mihomo Party；iOS 可用 Shadowrocket（小火箭）；Android 可用 Clash Meta for Android 或 v2rayNG。',
+  },
+  {
+    q: '为什么部分机场节点突然连不上或速度变慢？',
+    a: '常见原因包括：本地订阅未更新、客户端系统时间偏差、节点正在维护，或特殊时期国际出口波动。先尝试在客户端更新订阅并切换备用节点，如仍异常可查看机场官网公告。',
+  },
+  {
+    q: '按量计费（不限时流量包）适合什么人群？',
+    a: '适合每月使用流量较少（例如仅查资料、收发邮件、使用 AI 工具）或把机场作为第二备用线路的用户。流量包通常不过期，折算下来比每月固定扣费更省钱。',
+  },
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.a,
+    },
+  })),
+  publisher: {
+    '@type': 'Organization',
+    name: SITE.name,
+  },
+};
+---
+
+<BaseLayout
+  title="常见问题解答 (FAQ)｜搜机场 jichangsou.blog"
+  description="汇总机场选购、IEPL专线区别、客户端下载配置、节点断连排查与按量计费等高频常见问题。"
+  jsonLd={jsonLd}
+>
+  <section class="page-hero">
+    <div class="container">
+      <div class="breadcrumb"><a href="/">首页</a> / 常见问题</div>
+      <h1>常见问题解答 (FAQ)</h1>
+      <p>覆盖机场选型、线路差异、客户端使用与故障排查的高频问题。</p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:12px;">
+    <div class="container" style="max-width:860px;">
+      {
+        faqs.map((item, index) => (
+          <details class="faq-item" open={index === 0}>
+            <summary>{item.q}</summary>
+            <p>{item.a}</p>
+          </details>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>

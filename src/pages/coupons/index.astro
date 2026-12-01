@@ -1,0 +1,90 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const airports = (await getCollection('airports'))
+  .filter((a) => Boolean(a.data.couponCode))
+  .sort((a, b) => a.data.rank - b.data.rank);
+---
+
+<BaseLayout
+  title="机场优惠码与折扣汇总｜搜机场 jichangsou.blog"
+  description="汇总最新可用机场优惠码、年付折扣与新人立减信息，支持一键复制使用。"
+>
+  <section class="page-hero">
+    <div class="container">
+      <div class="breadcrumb"><a href="/">首页</a> / 优惠码</div>
+      <h1>机场优惠码与折扣汇总</h1>
+      <p>下单前先核对优惠码与适用周期，部分优惠码仅限年付或首次购买生效。</p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:12px;">
+    <div class="container">
+      <div class="grid-2">
+        {
+          airports.map((item) => (
+            <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div>
+                  <h2 style="margin:0;font-size:20px;">{item.data.name}</h2>
+                  <p style="margin:2px 0 0;font-size:13px;color:var(--muted);">{item.data.tagline}</p>
+                </div>
+                <span class="rank-pill">评分 {item.data.score.toFixed(1)}</span>
+              </div>
+
+              <div style="padding:12px 14px;border-radius:12px;background:var(--surface-alt);display:flex;justify-content:space-between;align-items:center;gap:12px;">
+                <div>
+                  <div style="font-size:12px;color:var(--muted);">专属优惠码</div>
+                  <strong style="font-size:18px;letter-spacing:0.6px;">{item.data.couponCode}</strong>
+                  {item.data.couponDesc && (
+                    <div style="font-size:12.5px;color:var(--brand);margin-top:2px;">{item.data.couponDesc}</div>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  class="btn copy-btn"
+                  data-code={item.data.couponCode}
+                >
+                  复制优惠码
+                </button>
+              </div>
+
+              <div style="display:flex;gap:10px;margin-top:auto;">
+                <a href={`/reviews/${item.id}/`} class="btn" style="flex:1;">查看测评</a>
+                <a
+                  href={item.data.affiliateUrl}
+                  target="_blank"
+                  rel="nofollow sponsored noopener"
+                  class="btn btn-primary"
+                  style="flex:1;"
+                >
+                  前往官网使用 ↗
+                </a>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    document.querySelectorAll('.copy-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const code = btn.getAttribute('data-code');
+        if (!code) return;
+        try {
+          await navigator.clipboard.writeText(code);
+          const old = btn.textContent;
+          btn.textContent = '已复制 ✓';
+          setTimeout(() => {
+            btn.textContent = old;
+          }, 1600);
+        } catch {
+          btn.textContent = code;
+        }
+      });
+    });
+  </script>
+</BaseLayout>

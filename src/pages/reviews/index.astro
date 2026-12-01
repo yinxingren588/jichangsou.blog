@@ -1,0 +1,28 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AirportCard from '../../components/AirportCard.astro';
+
+const airports = (await getCollection('airports')).sort((a, b) => a.data.rank - b.data.rank);
+---
+
+<BaseLayout
+  title="机场深度测评中心｜实测可用率与套餐分析｜搜机场"
+  description="逐家实测机场节点速度、晚高峰稳定性、流媒体/AI解锁与套餐性价比。"
+>
+  <section class="page-hero">
+    <div class="container">
+      <div class="breadcrumb"><a href="/">首页</a> / 深度测评</div>
+      <h1>机场深度测评中心</h1>
+      <p>每篇测评包含四维评分、套餐价格表、优缺点拆解与实际使用建议。</p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:12px;">
+    <div class="container">
+      <div class="grid-3">
+        {airports.map((airport) => <AirportCard airport={airport} />)}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,189 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AirportCard from '../components/AirportCard.astro';
+import { SITE, SCENARIO_CARDS } from '../config/site';
+
+const allAirports = (await getCollection('airports')).sort((a, b) => a.data.rank - b.data.rank);
+const featuredAirports = allAirports.filter((a) => a.data.featured).slice(0, 6);
+const totalPlans = allAirports.reduce((sum, a) => sum + a.data.plans.length, 0);
+const allPosts = (await getCollection('posts')).sort(
+  (a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime()
+);
+const latestPosts = allPosts.slice(0, 6);
+
+const homeFaqs = [
+  {
+    q: '新手第一次买机场，建议选月付还是年付？',
+    a: '建议先月付体验 1 个月，确认本地宽带在晚高峰的速度与 ChatGPT / 流媒体解锁稳定后再考虑季付或年付。',
+  },
+  {
+    q: 'IEPL / IPLC 专线和 BGP 中转怎么选？',
+    a: '预算充足、追求晚高峰极低丢包与高可用建议选 IEPL/IPLC 专线；预算在 15–20 元/月优先选口碑良好的 BGP 多线中转。',
+  },
+  {
+    q: '为什么建议准备一个按量计费的备用机场？',
+    a: '任何单一线路都可能遇到临时维护，搭配一个不限时按量流量包可在关键时刻 3 秒切换不断线。',
+  },
+];
+---
+
+<BaseLayout title={SITE.title} description={SITE.description}>
+  <section class="hero-wrap">
+    <div class="container">
+      <div class="hero-card">
+        <span class="hero-kicker">搜机场 · JICHANGSOU.BLOG · 2026-2027 实测选型</span>
+        <h1>搜机场：更快找到稳定、高性价比的优质节点</h1>
+        <p class="hero-lead">
+          汇集 IEPL/IPLC 专线实测、套餐每 G 成本对比、最新可用优惠码与客户端入门教程。拒绝盲选踩坑，5 分钟锁定适合你的主力或备用机场。
+        </p>
+
+        <form class="hero-search" action="/search/" method="get">
+          <input
+            type="search"
+            name="q"
+            placeholder="输入关键词搜索：IEPL、按量付费、15元以内、Netflix、Claude..."
+            aria-label="搜索机场或教程"
+          />
+          <button type="submit">立即搜机场</button>
+        </form>
+
+        <div class="hero-tags">
+          <span>热门搜索：</span>
+          <a href="/search/?q=IEPL">IEPL 专线</a>
+          <a href="/search/?q=按量">按量不过期</a>
+          <a href="/search/?q=Claude">AI 解锁</a>
+          <a href="/rankings/?cat=高性价比">高性价比</a>
+          <a href="/coupons/">最新优惠码</a>
+        </div>
+      </div>
+
+      <div class="stats-strip">
+        <div class="stat-box">
+          <span>收录实测品牌</span>
+          <strong>{allAirports.length} 家</strong>
+        </div>
+        <div class="stat-box">
+          <span>完整套餐档位</span>
+          <strong>{totalPlans} 档</strong>
+        </div>
+        <div class="stat-box">
+          <span>指南与避坑专栏</span>
+          <strong>{allPosts.length} 篇</strong>
+        </div>
+        <div class="stat-box">
+          <span>标准化评分维度</span>
+          <strong>4 维</strong>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>按需求快速选型</h2>
+          <p class="section-desc">不确定选哪家？先按自己的使用场景和预算筛选</p>
+        </div>
+        <a href="/compare/" class="more-link">查看一表横向对比 →</a>
+      </div>
+
+      <div class="grid-4">
+        {
+          SCENARIO_CARDS.map((item) => (
+            <a href={item.href} class="card card-hover scenario-card">
+              <span class="scenario-title">{item.title}</span>
+              <span class="scenario-sub">{item.subtitle}</span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>精选机场推荐榜</h2>
+          <p class="section-desc">基于稳定性、晚高峰测速、性价比与风控安全四维加权评估</p>
+        </div>
+        <a href="/rankings/" class="more-link">查看全部榜单 ({allAirports.length}) →</a>
+      </div>
+
+      <div class="grid-3">
+        {featuredAirports.map((airport) => <AirportCard airport={airport} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>最新指南与测评专栏</h2>
+          <p class="section-desc">从 IEPL 横评、15 元平价选型、AI 防风控到各平台客户端配置</p>
+        </div>
+        <a href="/blog/" class="more-link">进入全部专栏 ({allPosts.length}) →</a>
+      </div>
+
+      <div class="grid-3">
+        {
+          latestPosts.map((post) => (
+            <a href={`/blog/${post.id}/`} class="card card-hover" style="display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);">
+                <span class="rank-pill" style="margin:0;">{post.data.category}</span>
+                <time datetime={post.data.publishedAt.toISOString()}>
+                  {post.data.publishedAt.toLocaleDateString('zh-CN')}
+                </time>
+              </div>
+              <h3 style="margin:0;font-size:18px;line-height:1.4;">{post.data.title}</h3>
+              <p style="margin:0;font-size:13.5px;color:var(--muted);">{post.data.description}</p>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>常见问题速览</h2>
+          <p class="section-desc">新手选购与使用过程中最常遇到的核心疑问</p>
+        </div>
+        <a href="/faq/" class="more-link">查看全部 FAQ →</a>
+      </div>
+
+      <div>
+        {
+          homeFaqs.map((item, idx) => (
+            <details class="faq-item" open={idx === 0}>
+              <summary>{item.q}</summary>
+              <p>{item.a}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:12px;">
+    <div class="container">
+      <div class="card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px;">
+        <div>
+          <h2 style="margin:0 0 6px;font-size:21px;">我们的测评标准：透明、可复核</h2>
+          <p style="margin:0;color:var(--muted);font-size:14px;">
+            每家机场均按 稳定性 (35%)、速度性能 (30%)、性价比 (20%)、风控安全 (15%) 四维评分，并标注节点与测试条件。
+          </p>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <a href="/methodology/" class="btn">查看评分方法</a>
+          <a href="/coupons/" class="btn btn-primary">领取优惠码</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,219 @@
+---
+import '../styles/global.css';
+import { SITE, NAV_ITEMS, FOOTER_GROUPS } from '../config/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  keywords?: string[];
+  canonical?: string;
+  ogType?: 'website' | 'article';
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  title = SITE.title,
+  description = SITE.description,
+  keywords = SITE.keywords,
+  canonical = new URL(Astro.url.pathname, SITE.url).toString(),
+  ogType = 'website',
+  jsonLd,
+} = Astro.props;
+
+const pathname = Astro.url.pathname;
+
+const defaultSchema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': `${SITE.url}/#organization`,
+      name: SITE.name,
+      url: SITE.url,
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE.url}/#website`,
+      url: SITE.url,
+      name: SITE.name,
+      description: SITE.description,
+      inLanguage: SITE.lang,
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: `${SITE.url}/search/?q={search_term_string}`,
+        'query-input': 'required name=search_term_string',
+      },
+    },
+  ],
+};
+
+const schemaPayload = jsonLd ?? defaultSchema;
+---
+
+<!doctype html>
+<html lang={SITE.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="keywords" content={keywords.join(',')} />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="application/rss+xml" title={SITE.name} href="/rss.xml" />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:locale" content={SITE.locale} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(schemaPayload)} />
+
+    <script is:inline>
+      (function () {
+        const saved = localStorage.getItem('jcs-theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (saved === 'dark' || (!saved && prefersDark)) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="/" class="logo" aria-label={SITE.name}>
+          <svg width="34" height="34" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <rect width="64" height="64" rx="16" fill="#0F4C3A" />
+            <circle cx="28" cy="28" r="14" stroke="#D2F679" stroke-width="4.5" />
+            <path d="M38.5 38.5L49 49" stroke="#D2F679" stroke-width="4.5" stroke-linecap="round" />
+            <path d="M22 28H34M28 22V34" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" />
+          </svg>
+          <span>
+            {SITE.name}
+            <span class="logo-sub">JICHANGSOU.BLOG</span>
+          </span>
+        </a>
+
+        <nav class="nav-links" aria-label="主导航">
+          {
+            NAV_ITEMS.map((item) => {
+              const isActive =
+                item.href === '/'
+                  ? pathname === '/'
+                  : pathname.startsWith(item.href);
+              return (
+                <a href={item.href} class={isActive ? 'active' : ''}>
+                  {item.label}
+                </a>
+              );
+            })
+          }
+        </nav>
+
+        <div class="header-actions">
+          <a href="/search/" class="icon-btn" title="站内搜索">🔍 搜索</a>
+          <button type="button" class="icon-btn" id="theme-toggle" aria-label="切换明暗主题">
+            🌓
+          </button>
+          <button
+            type="button"
+            class="icon-btn menu-toggle"
+            id="menu-toggle"
+            aria-label="打开菜单"
+            aria-expanded="false"
+          >
+            ☰
+          </button>
+        </div>
+      </div>
+
+      <nav class="mobile-nav" id="mobile-nav" aria-label="移动端导航">
+        {
+          NAV_ITEMS.map((item) => {
+            const isActive =
+              item.href === '/'
+                ? pathname === '/'
+                : pathname.startsWith(item.href);
+            return (
+              <a href={item.href} class={isActive ? 'active' : ''}>
+                {item.label}
+              </a>
+            );
+          })
+        }
+      </nav>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <a href="/" class="logo">{SITE.name}</a>
+            <p>
+              {SITE.domain} 专注机场推荐、线路实测、套餐对比与客户端教程，帮助用户快速搜到稳定可靠的网络服务。
+            </p>
+          </div>
+          {
+            FOOTER_GROUPS.map((group) => (
+              <div class="footer-col">
+                <h3>{group.title}</h3>
+                <ul>
+                  {group.links.map((link) => (
+                    <li>
+                      <a href={link.href}>{link.label}</a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+        <div class="footer-bottom">
+          <span>© {SITE.copyrightYear} {SITE.name} ({SITE.domain}). All rights reserved.</span>
+          <span>免责声明：本站仅提供网络技术资料与测评参考，请遵守当地法律法规。</span>
+        </div>
+      </div>
+    </footer>
+
+    <button type="button" id="back-to-top" class="back-to-top" aria-label="回到顶部">↑ 顶部</button>
+
+    <script is:inline>
+      (function () {
+        const themeBtn = document.getElementById('theme-toggle');
+        themeBtn?.addEventListener('click', () => {
+          const isDark = document.documentElement.classList.toggle('dark');
+          localStorage.setItem('jcs-theme', isDark ? 'dark' : 'light');
+        });
+
+        const menuBtn = document.getElementById('menu-toggle');
+        const mobileNav = document.getElementById('mobile-nav');
+        menuBtn?.addEventListener('click', () => {
+          const open = mobileNav?.classList.toggle('open');
+          menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+
+        const topBtn = document.getElementById('back-to-top');
+        window.addEventListener('scroll', () => {
+          if (window.scrollY > 420) topBtn?.classList.add('visible');
+          else topBtn?.classList.remove('visible');
+        }, { passive: true });
+        topBtn?.addEventListener('click', () => {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      })();
+    </script>
+  </body>
+</html>
